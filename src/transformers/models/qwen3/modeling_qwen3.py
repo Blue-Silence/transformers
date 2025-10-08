@@ -351,6 +351,14 @@ class Qwen3Model(Qwen3PreTrainedModel):
         # Initialize weights and apply final processing
         self.post_init()
 
+        self.reset_layer_callback()
+
+    def set_layer_callback(self, layer_callback):
+        self.layer_callback = layer_callback
+    
+    def reset_layer_callback(self):
+        self.layer_callback = lambda idx, cache: None
+
     @check_model_inputs()
     @auto_docstring
     def forward(
@@ -406,7 +414,7 @@ class Qwen3Model(Qwen3PreTrainedModel):
         # create position embeddings to be shared across the decoder layers
         position_embeddings = self.rotary_emb(hidden_states, position_ids)
 
-        for decoder_layer in self.layers[: self.config.num_hidden_layers]:
+        for layer_idx, decoder_layer in enumerate(self.layers[: self.config.num_hidden_layers]):
             hidden_states = decoder_layer(
                 hidden_states,
                 attention_mask=causal_mask_mapping[decoder_layer.attention_type],
@@ -417,6 +425,7 @@ class Qwen3Model(Qwen3PreTrainedModel):
                 position_embeddings=position_embeddings,
                 **kwargs,
             )
+            self.layer_callback(layer_idx, past_key_values)
 
         hidden_states = self.norm(hidden_states)
         return BaseModelOutputWithPast(

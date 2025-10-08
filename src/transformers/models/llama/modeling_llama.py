@@ -330,14 +330,6 @@ class LlamaPreTrainedModel(PreTrainedModel):
     }
 
 
-    def set_layer_callback(self, layer_callback):
-        if hasattr(self, "model"):
-            self.model.set_layer_callback(layer_callback)
-    
-    def reset_layer_callback(self):
-        if hasattr(self, "model"):
-            self.model.reset_layer_callback()
-
 
 @auto_docstring
 class LlamaModel(LlamaPreTrainedModel):

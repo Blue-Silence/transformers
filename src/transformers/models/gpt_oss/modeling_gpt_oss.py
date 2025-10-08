@@ -456,6 +456,14 @@ class GptOssModel(GptOssPreTrainedModel):
         # Initialize weights and apply final processing
         self.post_init()
 
+        self.reset_layer_callback()
+
+    def set_layer_callback(self, layer_callback):
+        self.layer_callback = layer_callback
+    
+    def reset_layer_callback(self):
+        self.layer_callback = lambda idx, cache: None
+
     @check_model_inputs()
     @auto_docstring
     def forward(
@@ -503,7 +511,7 @@ class GptOssModel(GptOssPreTrainedModel):
         hidden_states = inputs_embeds
         position_embeddings = self.rotary_emb(hidden_states, position_ids)
 
-        for decoder_layer in self.layers:
+        for layer_idx, decoder_layer in enumerate(self.layers):
             hidden_states = decoder_layer(
                 hidden_states,
                 attention_mask=causal_mask_mapping[decoder_layer.attention_type],
@@ -514,6 +522,8 @@ class GptOssModel(GptOssPreTrainedModel):
                 position_embeddings=position_embeddings,
                 **kwargs,
             )
+            self.layer_callback(layer_idx, past_key_values)
+            
         hidden_states = self.norm(hidden_states)
         return MoeModelOutputWithPast(
             last_hidden_state=hidden_states,
