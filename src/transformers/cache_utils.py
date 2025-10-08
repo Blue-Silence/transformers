@@ -1027,6 +1027,35 @@ class DynamicCache(Cache):
                 cache.update(key_states, value_states, layer_idx)
         return cache
 
+    @classmethod
+    def from_batch_splits(cls, splits: list["DynamicCache"]) -> "DynamicCache":
+        """This is the opposite of the above `batch_split()` method. This will be used by `stack_model_outputs` in
+        `generation.utils`"""
+        cache = cls()
+        for idx in range(len(splits[0])):
+            key_cache = [current.layers[idx].keys for current in splits if current.get_key_cache(idx).numel()]
+            value_cache = [current.layers[idx].values for current in splits if current.get_value_cache(idx).numel()]
+            if key_cache != []:
+                layer_keys = torch.cat(key_cache, dim=0)
+                layer_values = torch.cat(value_cache, dim=0)
+                cache.update(layer_keys, layer_values, idx)
+        return cache
+    
+    def layer_count(self):
+        return len(self.layers)
+    
+    def get_key_cache(self, idx: int):
+        return self.layers[idx].keys
+
+    def get_value_cache(self, idx: int):
+        return self.layers[idx].values
+    
+    def set_key_cache(self, idx: int, val):
+        self.layers[idx].keys = val
+
+    def set_value_cache(self, idx: int, val):
+        self.layers[idx].values = val
+
 
 class StaticCache(Cache):
     """

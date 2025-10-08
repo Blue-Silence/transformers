@@ -330,6 +330,15 @@ class LlamaPreTrainedModel(PreTrainedModel):
     }
 
 
+    def set_layer_callback(self, layer_callback):
+        if hasattr(self, "model"):
+            self.model.set_layer_callback(layer_callback)
+    
+    def reset_layer_callback(self):
+        if hasattr(self, "model"):
+            self.model.reset_layer_callback()
+
+
 @auto_docstring
 class LlamaModel(LlamaPreTrainedModel):
     def __init__(self, config: LlamaConfig):
@@ -347,6 +356,14 @@ class LlamaModel(LlamaPreTrainedModel):
 
         # Initialize weights and apply final processing
         self.post_init()
+
+        self.reset_layer_callback()
+
+    def set_layer_callback(self, layer_callback):
+        self.layer_callback = layer_callback
+    
+    def reset_layer_callback(self):
+        self.layer_callback = lambda idx, cache: None
 
     @check_model_inputs()
     @auto_docstring
@@ -391,7 +408,7 @@ class LlamaModel(LlamaPreTrainedModel):
         hidden_states = inputs_embeds
         position_embeddings = self.rotary_emb(hidden_states, position_ids)
 
-        for decoder_layer in self.layers[: self.config.num_hidden_layers]:
+        for layer_idx, decoder_layer in enumerate(self.layers[: self.config.num_hidden_layers]):
             hidden_states = decoder_layer(
                 hidden_states,
                 attention_mask=causal_mask,
@@ -401,6 +418,7 @@ class LlamaModel(LlamaPreTrainedModel):
                 position_embeddings=position_embeddings,
                 **kwargs,
             )
+            self.layer_callback(layer_idx, past_key_values)
 
         hidden_states = self.norm(hidden_states)
         return BaseModelOutputWithPast(
