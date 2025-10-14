@@ -330,6 +330,9 @@ class LlamaPreTrainedModel(PreTrainedModel):
     }
 
 
+class EmptyFunc:
+    def __call__(self, *args, **kwds):
+        pass
 
 @auto_docstring
 class LlamaModel(LlamaPreTrainedModel):
@@ -355,7 +358,7 @@ class LlamaModel(LlamaPreTrainedModel):
         self.layer_callback = layer_callback
     
     def reset_layer_callback(self):
-        self.layer_callback = lambda idx, cache: None
+        self.layer_callback = EmptyFunc()
 
     @check_model_inputs()
     @auto_docstring
