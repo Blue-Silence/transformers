@@ -331,7 +331,7 @@ class LlamaPreTrainedModel(PreTrainedModel):
 
 
 class EmptyFunc:
-    def __init(self):
+    def __init__(self):
         self.id = None
     def __call__(self, *args, **kwds):
         pass
