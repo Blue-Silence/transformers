@@ -375,7 +375,7 @@ class LlamaModel(LlamaPreTrainedModel):
         use_cache: Optional[bool] = None,
         **kwargs: Unpack[TransformersKwargs],
     ) -> BaseModelOutputWithPast:
-        if self.layer_callback.id is not None:
+        if self.layer_callback.id :
             print(f"[{self.layer_callback.id}]In transformers, start forwarding")
         if (input_ids is None) ^ (inputs_embeds is not None):
             raise ValueError("You must specify exactly one of input_ids or inputs_embeds")
