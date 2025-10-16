@@ -349,13 +349,6 @@ class LlamaModel(LlamaPreTrainedModel):
         # Initialize weights and apply final processing
         self.post_init()
 
-        self.reset_layer_callback()
-
-    def set_layer_callback(self, layer_callback):
-        self.layer_callback = layer_callback
-    
-    def reset_layer_callback(self):
-        self.layer_callback = lambda idx, cache: None
 
     @check_model_inputs()
     @auto_docstring
@@ -410,7 +403,8 @@ class LlamaModel(LlamaPreTrainedModel):
                 position_embeddings=position_embeddings,
                 **kwargs,
             )
-            self.layer_callback(layer_idx, past_key_values)
+            if kwargs["layer_callback_function"] is not None:
+                kwargs["layer_callback_function"](layer_idx, past_key_values)
 
         hidden_states = self.norm(hidden_states)
         return BaseModelOutputWithPast(

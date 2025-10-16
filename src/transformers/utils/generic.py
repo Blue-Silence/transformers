@@ -683,6 +683,7 @@ class TransformersKwargs(TypedDict, total=False):
     cu_seq_lens_k: Optional["torch.LongTensor"]
     max_length_q: Optional[int]
     max_length_k: Optional[int]
+    layer_callback_function: Optional[any]
 
 
 def is_timm_config_dict(config_dict: dict[str, Any]) -> bool:

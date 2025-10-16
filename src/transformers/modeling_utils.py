@@ -1894,16 +1894,6 @@ class PreTrainedModel(nn.Module, EmbeddingAccessMixin, ModuleUtilsMixin, PushToH
     _supports_attention_backend = False
     _can_record_outputs = None
 
-
-    def set_layer_callback(self, layer_callback):
-        if hasattr(self, "model"):
-            self.model.set_layer_callback(layer_callback)
-    
-    def reset_layer_callback(self):
-        if hasattr(self, "model"):
-            self.model.reset_layer_callback()
-
-
     @property
     @torch._dynamo.allow_in_graph
     def can_record_outputs(self) -> dict[str, OutputRecorder]:
